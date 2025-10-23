@@ -1,0 +1,22 @@
+# 依赖文件
+node_modules/
+
+# 构建输出
+dist/
+build/
+
+# 日志文件
+logs/
+*.log
+
+# 覆盖率目录
+coverage/
+
+# 包管理器锁文件
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# 其他
+.env*
+*.md

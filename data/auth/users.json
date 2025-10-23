@@ -1,0 +1,35 @@
+[
+  {
+    "id": "user_1760513974709_lewlqxn",
+    "username": "admin",
+    "email": "admin@example.com",
+    "password": "$2b$12$VxF54MOCGtl/qbbjRSf39udiwnDMOxVbL0GVcteOiHyKtzpn8z6r2",
+    "role": "admin",
+    "isActive": true,
+    "createdAt": "2025-10-15T07:39:34.964Z",
+    "updatedAt": "2025-10-15T07:39:34.964Z",
+    "tokenVersion": 0
+  },
+  {
+    "id": "user_1760513975225_li9hc3o",
+    "username": "newuser",
+    "email": "user@example.com",
+    "password": "$2b$12$MCPogG7x1dAtUyxCE8wwxONMoWUSNhrW7NXGn1b8TxYOGYu8qs/l6",
+    "role": "user",
+    "isActive": true,
+    "createdAt": "2025-10-15T07:39:35.225Z",
+    "updatedAt": "2025-10-15T07:39:35.225Z",
+    "tokenVersion": 0
+  },
+  {
+    "id": "user_1760514475566_yg4u4p1",
+    "username": "newuser0",
+    "email": "user0@example.com",
+    "password": "$2b$12$rHSoDDV0djO7rMOlllGkuexAIicBA45w54GSO9P3l/Fnr4yUZxk2.",
+    "role": "user",
+    "isActive": true,
+    "createdAt": "2025-10-15T07:47:55.566Z",
+    "updatedAt": "2025-10-15T07:47:55.566Z",
+    "tokenVersion": 0
+  }
+]

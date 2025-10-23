@@ -1,0 +1,165 @@
+### GitLab Webhook API 测试文件
+### 使用 VS Code REST Client 插件测试
+
+# 配置变量
+@baseUrl = http://localhost:3000
+@webhookToken = my-secret-webhook-token-2024
+@gitlabToken = glpat-xxxxxxxxxxxxxxxxxxxx
+
+### 1. 测试 MR Open 事件
+POST {{baseUrl}}/gitlab/webhook
+Content-Type: application/json
+x-gitlab-event: Merge Request Hook
+x-gitlab-token: {{webhookToken}}
+
+{
+  "object_kind": "merge_request",
+  "event_type": "merge_request",
+  "user": {
+    "id": 1,
+    "username": "testuser",
+    "name": "Test User",
+    "avatar_url": "https://example.com/avatar.png"
+  },
+  "project": {
+    "id": 123,
+    "name": "test-project",
+    "path": "test-project",
+    "path_with_namespace": "group/test-project",
+    "web_url": "https://gitlab.com/group/test-project",
+    "default_branch": "main"
+  },
+  "object_attributes": {
+    "id": 1000,
+    "iid": 1,
+    "target_branch": "main",
+    "source_branch": "feature/new-feature",
+    "source_project_id": 123,
+    "author_id": 1,
+    "title": "Add new feature",
+    "created_at": "2024-01-01T12:00:00Z",
+    "updated_at": "2024-01-01T12:00:00Z",
+    "state": "opened",
+    "merge_status": "can_be_merged",
+    "target_project_id": 123,
+    "description": "This is a test MR",
+    "action": "open",
+    "last_commit": {
+      "id": "abc123",
+      "message": "Add new feature",
+      "timestamp": "2024-01-01T12:00:00Z",
+      "author": {
+        "name": "Test User",
+        "email": "test@example.com"
+      }
+    }
+  }
+}
+
+### 2. 测试 MR Update 事件
+POST {{baseUrl}}/gitlab/webhook
+Content-Type: application/json
+x-gitlab-event: Merge Request Hook
+x-gitlab-token: {{webhookToken}}
+
+{
+  "object_kind": "merge_request",
+  "object_attributes": {
+    "iid": 1,
+    "target_project_id": 123,
+    "state": "opened",
+    "action": "update"
+  },
+  "project": {
+    "id": 123
+  },
+  "user": {
+    "id": 1,
+    "username": "testuser",
+    "name": "Test User",
+    "avatar_url": "https://example.com/avatar.png"
+  }
+}
+
+### 3. 测试 MR Merge 事件（应该被忽略）
+POST {{baseUrl}}/gitlab/webhook
+Content-Type: application/json
+x-gitlab-event: Merge Request Hook
+x-gitlab-token: {{webhookToken}}
+
+{
+  "object_kind": "merge_request",
+  "object_attributes": {
+    "iid": 1,
+    "target_project_id": 123,
+    "state": "merged",
+    "action": "merge"
+  },
+  "project": {
+    "id": 123
+  },
+  "user": {
+    "id": 1,
+    "username": "testuser",
+    "name": "Test User",
+    "avatar_url": "https://example.com/avatar.png"
+  }
+}
+
+### 4. 测试认证失败（错误的 Token）
+POST {{baseUrl}}/gitlab/webhook
+Content-Type: application/json
+x-gitlab-event: Merge Request Hook
+x-gitlab-token: wrong-token
+
+{
+  "object_kind": "merge_request",
+  "object_attributes": {
+    "iid": 1,
+    "target_project_id": 123
+  }
+}
+
+### 5. 手动触发代码审查
+POST {{baseUrl}}/gitlab/webhook/review
+Content-Type: application/json
+x-gitlab-token: {{webhookToken}}
+
+{
+  "projectId": 123,
+  "mrIid": 1
+}
+
+### 6. 手动触发代码审查（使用自定义配置）
+POST {{baseUrl}}/gitlab/webhook/review
+Content-Type: application/json
+x-gitlab-token: {{webhookToken}}
+
+{
+  "projectId": 123,
+  "mrIid": 1,
+  "gitlabUrl": "https://gitlab.com",
+  "gitlabToken": "{{gitlabToken}}",
+  "aiProvider": "deepseek"
+}
+
+### 7. 测试 Push 事件（应该被忽略）
+POST {{baseUrl}}/gitlab/webhook
+Content-Type: application/json
+x-gitlab-event: Push Hook
+x-gitlab-token: {{webhookToken}}
+
+{
+  "object_kind": "push",
+  "ref": "refs/heads/main",
+  "project": {
+    "id": 123
+  },
+  "user": {
+    "id": 1,
+    "username": "testuser",
+    "name": "Test User",
+    "avatar_url": "https://example.com/avatar.png"
+  }
+}
+

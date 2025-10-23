@@ -1,0 +1,87 @@
+### JWT 认证测试文件
+### 可以使用 VS Code 的 REST Client 扩展运行
+
+@baseUrl = http://localhost:3000/api/v1
+@accessToken = 
+@refreshToken = 
+
+### 1. 用户登录（使用默认管理员账户）
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### 2. 用户注册
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### 3. 获取当前用户信息（需要先登录获取 token）
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### 4. 刷新 Token
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 5. 用户登出
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{accessToken}}
+
+### 6. 测试公开接口（无需认证）
+GET {{baseUrl}}
+
+### 7. 测试健康检查接口（无需认证）
+GET {{baseUrl}}/health
+
+### 8. 获取队列状态（需要认证）
+GET {{baseUrl}}/queue/status
+Authorization: Bearer {{accessToken}}
+
+### 9. 获取队列统计（需要认证）
+GET {{baseUrl}}/queue/stats
+Authorization: Bearer {{accessToken}}
+
+### 10. 暂停队列（需要管理员权限）
+POST {{baseUrl}}/queue/pause
+Authorization: Bearer {{accessToken}}
+
+### 11. 恢复队列（需要管理员权限）
+POST {{baseUrl}}/queue/resume
+Authorization: Bearer {{accessToken}}
+
+### 12. 获取所有用户（需要管理员权限）
+GET {{baseUrl}}/users
+Authorization: Bearer {{accessToken}}
+
+### 13. 获取个人资料
+GET {{baseUrl}}/users/profile/me
+Authorization: Bearer {{accessToken}}
+
+### 14. 测试未认证访问（应该返回 401）
+GET {{baseUrl}}/queue/status
+
+### 15. 测试邮件发送任务（需要认证）
+POST {{baseUrl}}/queue/examples/email
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "to": "user@example.com",
+  "subject": "测试邮件",
+  "content": "这是一封测试邮件",
+  "priority": "normal"
+}
+

@@ -1,0 +1,205 @@
+# Cursor 生成规范
+
+## 项目概述
+这是一个基于 NestJS 的后端项目，使用 TypeScript 开发，采用依赖注入模式，支持 JWT 认证，可能使用 MongoDB 存储数据，并支持大模型集成。
+
+## 技术栈要求
+- **Node.js**: 20.16.0 (LTS)
+- **包管理工具**: pnpm
+- **框架**: NestJS
+- **语言**: TypeScript
+- **依赖注入**: Inversify.js + 装饰器
+- **认证**: JWT
+- **数据库**: MongoDB (可选)
+- **大模型**: 支持多种大模型切换
+- **配置管理**: 环境变量配置敏感信息
+
+## 环境要求
+
+### Node.js 版本管理
+- **必须使用 Node.js 20.16.0 LTS 版本**
+- 推荐使用 nvm (Node Version Manager) 管理 Node.js 版本
+- 项目根目录应包含 `.nvmrc` 文件指定版本
+
+```bash
+# .nvmrc 文件内容
+20.16.0
+```
+
+### 包管理工具规范
+- **必须使用 pnpm 作为包管理工具**
+- 禁止使用 npm 或 yarn
+- 项目根目录应包含 `.npmrc` 文件配置 pnpm
+
+```bash
+# .npmrc 文件配置
+package-manager=pnpm
+auto-install-peers=true
+strict-peer-dependencies=false
+```
+
+#### pnpm 命令规范
+```bash
+# 安装依赖
+pnpm install
+
+# 添加依赖
+pnpm add <package-name>
+pnpm add -D <package-name>  # 开发依赖
+
+# 删除依赖
+pnpm remove <package-name>
+
+# 运行脚本
+pnpm run <script-name>
+pnpm start
+pnpm run dev
+pnpm run build
+pnpm test
+
+# 更新依赖
+pnpm update
+
+# 清理缓存
+pnpm store prune
+```
+
+#### package.json 脚本规范
+```json
+{
+  "scripts": {
+    "start": "node dist/main",
+    "start:dev": "nest start --watch",
+    "start:debug": "nest start --debug --watch",
+    "start:prod": "node dist/main",
+    "build": "nest build",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:e2e": "jest --config ./test/jest-e2e.json"
+  },
+  "packageManager": "pnpm@8.15.0"
+}
+```
+
+## 代码规范
+
+### 1. 谷歌 TypeScript 风格指南
+遵循 Google TypeScript Style Guide，包括：
+
+#### 命名规范
+- **类名**: PascalCase (例: `UserService`, `AuthController`)
+- **接口名**: PascalCase，以 `I` 开头 (例: `IUserRepository`, `IAuthService`)
+- **方法名**: camelCase (例: `getUserById`, `validateToken`)
+- **变量名**: camelCase (例: `userId`, `accessToken`)
+- **常量名**: SCREAMING_SNAKE_CASE (例: `JWT_SECRET`, `DATABASE_URL`)
+- **文件名**: kebab-case (例: `user.service.ts`, `auth.controller.ts`)
+
+#### 代码格式
+- 使用 2 个空格缩进
+- 行长度限制为 100 字符
+- 使用单引号字符串
+- 末尾不要分号（除非必要）
+- 对象和数组使用尾随逗号
+
+### 2. 装饰器使用规范
+
+#### 依赖注入装饰器
+```typescript
+import { injectable, inject } from 'inversify'
+import { TYPES } from '../types'
+
+@injectable()
+export class UserService {
+  constructor(
+    @inject(TYPES.UserRepository) private userRepository: IUserRepository,
+    @inject(TYPES.Logger) private logger: ILogger
+  ) {}
+}
+```
+
+#### NestJS 装饰器
+```typescript
+import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common'
+import { JwtAuthGuard } from '../guards/jwt-auth.guard'
+
+@Controller('users')
+@UseGuards(JwtAuthGuard)
+export class UserController {
+  @Get()
+  async findAll(): Promise<User[]> {
+    return this.userService.findAll()
+  }
+
+  @Post()
+  async create(@Body() createUserDto: CreateUserDto): Promise<User> {
+    return this.userService.create(createUserDto)
+  }
+}
+```
+
+## 代码生成要求
+
+### 0. 环境和工具要求
+- 确保使用 Node.js 20.16.0 版本
+- 所有包管理操作必须使用 pnpm
+- 生成的脚本和命令应使用 pnpm 语法
+- 创建项目时应包含 `.nvmrc` 和 `.npmrc` 配置文件
+
+### 1. 生成新功能时
+- 必须使用装饰器进行依赖注入
+- 遵循 NestJS 模块化架构
+- 实现适当的错误处理
+- 添加必要的类型定义
+- 包含基本的单元测试结构
+
+### 2. 生成 API 端点时
+- 使用适当的 HTTP 方法装饰器
+- 实现请求验证（DTO）
+- 添加适当的守卫和拦截器
+- 包含 Swagger 文档注解
+
+### 3. 生成数据模型时
+- 使用 Mongoose Schema 装饰器
+- 实现数据验证
+- 添加索引定义
+- 包含类型安全的查询方法
+
+### 4. 生成服务类时
+- 实现接口定义
+- 使用依赖注入
+- 包含错误处理
+- 添加日志记录
+
+## 最佳实践
+
+1. **单一职责原则**: 每个类和方法应该只有一个职责
+2. **依赖倒置**: 依赖抽象而不是具体实现
+3. **开闭原则**: 对扩展开放，对修改关闭
+4. **接口隔离**: 使用小而专一的接口
+5. **DRY 原则**: 不要重复代码
+6. **SOLID 原则**: 遵循面向对象设计原则
+
+## 安全要求
+
+1. **输入验证**: 所有用户输入必须验证
+2. **SQL 注入防护**: 使用参数化查询
+3. **XSS 防护**: 对输出进行适当转义
+4. **CSRF 防护**: 实现 CSRF 令牌
+5. **敏感信息**: 不在代码中硬编码敏感信息
+6. **权限控制**: 实现基于角色的访问控制
+
+## 性能要求
+
+1. **包管理优化**: 
+   - 使用 pnpm 的符号链接特性减少磁盘占用
+   - 定期清理 pnpm store: `pnpm store prune`
+   - 使用 `.pnpmfile.cjs` 进行依赖优化
+2. **缓存策略**: 合理使用缓存
+3. **数据库优化**: 使用适当的索引
+4. **异步处理**: 使用 Promise 和 async/await
+5. **内存管理**: 避免内存泄漏
+6. **API 限流**: 实现请求限流机制
